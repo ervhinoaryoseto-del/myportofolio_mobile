@@ -1,5 +1,7 @@
 # Portofolio Mobile Pribadi: Ervhino Aryo Seto
 
+[![CI](https://github.com/ervhinoaryoseto-del/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/ervhinoaryoseto-del/myportofolio_mobile/actions/workflows/main.yaml)
+
 | | |
 |---|---|
 | **Nama** | Ervhino Aryo Seto |
@@ -34,6 +36,7 @@ Aplikasi mobile portofolio pribadi berbasis Flutter untuk mata kuliah Pemrograma
 - **Navigasi kartu**: kartu Tambah Proyek membuka halaman form menggunakan `Navigator.push`.
 - **Struktur modular**: halaman berada di `lib/screens/`, widget bersama berada di `lib/widgets/`, dan bootstrap aplikasi berada di `lib/main.dart`.
 - **Form pendidikan**: menerima input berupa institusi, program studi, jenjang, periode pendidikan, dan deskripsi dengan validasi serta dialog ringkasan.
+- **Experience terintegrasi API**: mengambil daftar Experience dari Django REST Framework, menampilkan detail, dan mengirim Experience baru dengan autentikasi token.
 - **Material UI**: menggunakan dependency `material_ui` sesuai instruksi Tutorial 09 untuk Flutter 3.47.
 
 ## Struktur Proyek
@@ -43,7 +46,14 @@ lib/
 ├── main.dart                       # Bootstrap aplikasi dan MaterialApp
 ├── screens/
 │   ├── menu.dart                   # Halaman Home, InfoCard, dan ItemHomepage
+│   ├── experience_list_screen.dart # Daftar Experience dari API
+│   ├── experience_detail_screen.dart # Detail Experience
+│   ├── experience_form.dart        # Form tambah Experience
 │   └── project_form.dart           # Form tambah proyek dan validasi
+├── models/
+│   └── experience.dart              # Model JSON Experience
+├── services/
+│   └── api_client.dart              # Client HTTP untuk backend DRF
 └── widgets/
     ├── left_drawer.dart            # Drawer navigation
     └── project_card.dart           # Kartu menu dan navigasi form
@@ -57,6 +67,7 @@ Pastikan Flutter SDK sudah terpasang, lalu jalankan perintah berikut dari root p
 git clone https://github.com/ervhinoaryoseto-del/myportofolio_mobile.git
 cd myportofolio_mobile
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 Proyek ini menggunakan `material_ui` sesuai ketentuan Tutorial 09. Jika dependency belum tersedia, jalankan:
@@ -72,6 +83,26 @@ flutter analyze
 flutter test
 ```
 
+Untuk menjalankan aplikasi pada Flutter Web dengan backend lokal:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Untuk Android emulator, gunakan nilai default `http://10.0.2.2:8000`. Nilai production dapat diberikan melalui `--dart-define=API_BASE_URL=<URL_API_DEPLOY>`. Backend Experience menggunakan endpoint:
+
+```text
+GET  <URL_API_DEPLOY>/api/v1/experiences/
+POST <URL_API_DEPLOY>/api/v1/experiences/
+```
+
+Repository backend Django dan URL API production harus diisi sesuai deployment backend Assignment 6 sebelum pengumpulan:
+
+```text
+Backend repository: <tautan-repository-backend-django>
+Deployed API base URL: <URL_API_DEPLOY>
+```
+
 ## Progres Mingguan
 
 | Minggu | Yang dikerjakan |
@@ -81,6 +112,7 @@ flutter test
 | **Tutorial 09** | Menambahkan drawer navigation, halaman form tambah proyek, validasi input, popup data proyek, navigasi tombol, dan refactoring halaman serta widget ke direktori `screens` dan `widgets`. |
 | **Tugas 8** | Menambahkan form pendidikan dengan input institusi, program studi, jenjang, date picker, status pendidikan, validasi, dialog ringkasan, serta navigasi dari kartu dan drawer. |
 | **Tutorial 10** | Menghubungkan aplikasi dengan API, menampilkan daftar proyek dari server, menambahkan login dan logout berbasis token, melindungi fitur tambah proyek, serta menambahkan workflow CI untuk analisis, testing, dan build APK. |
+| **Tugas 9** | Mengintegrasikan section Experience dengan Django REST Framework menggunakan model JSON, GET atau POST terautentikasi, daftar dan detail experience, form tambah experience, validasi tanggal, serta status aktif|
 
 ---
 
@@ -157,6 +189,28 @@ Form pendidikan memakai `TextFormField` untuk teks, `DropdownButtonFormField` un
 
 `GlobalKey<FormState>` memberi akses ke state form. Setiap validator memeriksa input masing-masing, lalu `validate()` menjalankan seluruh validator saat tombol Simpan ditekan. Contoh input yang ditolak adalah nama institusi kosong, deskripsi kurang dari 10 karakter, atau tanggal selesai yang lebih awal dari tanggal mulai.
 
+### Tugas 9
+
+1. Mengapa model Flutter perlu mengikuti serializer DRF?
+
+Model Flutter mengikuti `ExperienceSerializer` agar nama field, tipe data, dan struktur JSON yang dikirim serta diterima aplikasi tetap sama dengan backend. `fieldRename: FieldRename.snake` memetakan nama field Dart seperti `startedAt` menjadi `started_at` pada JSON.
+
+2. Mengapa request list dibuat di `initState()` dan bukan di `build()`?
+
+Request dibuat di `initState()` agar satu instance screen tidak mengirim request baru setiap kali widget melakukan rebuild. `FutureBuilder` kemudian menggunakan Future yang sama untuk menampilkan loading, data, atau error.
+
+3. Bagaimana autentikasi token melindungi POST Experience?
+
+Sebelum submit, aplikasi memanggil `ensureLoggedIn(context)`. Setelah login berhasil, token dari `AuthState` dikirim melalui header `Authorization: Token <key>`. Jika backend mengembalikan `401`, sesi dihapus dan pengguna diminta login kembali.
+
+4. Bagaimana status Experience yang masih aktif direpresentasikan?
+
+Backend menggunakan `ended_at = null` untuk Experience yang masih aktif. Model Flutter menyediakan getter `isCurrent`, sehingga UI dapat menampilkan periode sebagai “Sekarang” tanpa menambahkan field yang tidak ada di serializer.
+
+5. Mengapa `RefreshIndicator` dan error state diperlukan?
+
+Data berasal dari jaringan sehingga request dapat gagal atau data dapat berubah setelah screen dibuka. `RefreshIndicator` memungkinkan pengguna mengambil data terbaru, sedangkan error state dan tombol Retry memberikan cara yang jelas untuk mencoba kembali tanpa menutup aplikasi.
+
 ---
 
 ## AI Disclosure
@@ -184,4 +238,17 @@ Saya menggunakan Generative-AI yaitu ChatGPT Web sebagai alat bantu untuk menyus
 
 **Keterbatasan AI dan perbaikan manual:**
 - Saya memeriksa kembali hasil implementasi dan memperbaiki masalah runtime terkait penggunaan library Material dan localization
+
+## Tugas 9
+Log chat: https://chatgpt.com/share/6b0d8fa4-bd24-83ec-85cf-ce6b5feb7503
+
+**Strategi prompting:**
+
+Saya menggunakan Generative-AI yaitu ChatGPT sebagai alat bantu untuk mengaudit checklist Tugas 9, menyusun rencana integrasi Experience dengan Django REST Framework, dan meninjau kemungkinan masalah pada implementasi experience.
+
+**Bagian yang dibantu AI:**
+- Audit checklist dan dokumentasi README.
+
+**Keterbatasan AI dan perbaikan manual:**
+- AI tidak dapat menulis kode model, service, atau screen secara langsung tanpa context yang lengkap. Saya menulis kode model, service, dan screen secara manual sesuai instruksi Tugas 9, namun ia dapat mengerti debugging kode saya setelah diberikan konteks yang sesuai.
 

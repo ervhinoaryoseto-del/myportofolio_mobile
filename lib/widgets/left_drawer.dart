@@ -3,6 +3,8 @@ import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
@@ -46,6 +48,14 @@ class LeftDrawer extends StatelessWidget {
             ),
           ),
           ListTile(
+            leading: const Icon(Icons.work_outline),
+            title: const Text('Experience'),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ExperienceListScreen()),
+            ),
+          ),
+          ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Home'),
             onTap: () {
@@ -76,6 +86,20 @@ class LeftDrawer extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const ProjectFormPage()),
+                  );
+                }
+              });
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_business_outlined),
+            title: const Text('Add Experience'),
+            onTap: () {
+              ensureLoggedIn(context).then((loggedIn) {
+                if (loggedIn && context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
                   );
                 }
               });
