@@ -3,6 +3,8 @@ import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 class ProjectCard extends StatelessWidget {
@@ -29,6 +31,20 @@ class ProjectCard extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ProjectListScreen()),
+            );
+          }
+          if (item.name == 'Lihat Experience') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ExperienceListScreen()),
+            );
+          }
+          if (item.name == 'Tambah Experience') {
+            final loggedIn = await ensureLoggedIn(context);
+            if (!context.mounted || !loggedIn) return;
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
             );
           }
           if (item.name == 'Tambah Proyek') {
