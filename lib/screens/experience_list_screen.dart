@@ -83,7 +83,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                           experience.thumbnail,
                           width: 56,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined),
+                          errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
                         ),
                   title: Text(experience.title),
                   subtitle: Text('${experience.category}\n${_period(experience)}'),

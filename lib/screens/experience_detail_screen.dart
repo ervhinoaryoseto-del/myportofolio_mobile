@@ -19,7 +19,7 @@ class ExperienceDetailScreen extends StatelessWidget {
           if (experience.thumbnail.isNotEmpty)
             Image.network(
               experience.thumbnail,
-              errorBuilder: (_, __, ___) => const Padding(
+              errorBuilder: (_, _, _) => const Padding(
                 padding: EdgeInsets.only(bottom: 12),
                 child: Text('Thumbnail tidak dapat dimuat.'),
               ),
